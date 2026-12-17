@@ -14,7 +14,7 @@ The project is about showcasing 3 different animation scenes using Scene Managem
 - **TypeScript 5.3.3**
 - **Vite 5.0.7**
 - **AnimJS 4.2.2**
-- **@armathai/pixi-grid 6.0.1** (very small community supported package)
+- **pixi-grid** (`src/pixi-grid`) – Responsive layout (vendored; original npm package removed)
 - **@pixi/particle-emitter 5.0.8** - (I really hope won't be using it any more)
 
 ## Features
@@ -28,7 +28,7 @@ The project is about showcasing 3 different animation scenes using Scene Managem
 ### Animations
 
 1. **Task 1** - Card deck animation with 144 sprites moving between 12 circular decks
-2. **Task 2** - Scrollable group chat with custom emoji support and API integration
+2. **Task 2** - Scrollable group chat with custom emoji support and API mock
 3. **Task 3** - Fire particle effects with animated sprite sequences and particle emitter
 
 ### UI Components

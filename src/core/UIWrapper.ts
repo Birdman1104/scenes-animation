@@ -1,4 +1,4 @@
-import { ICellConfig, IPixiChild, PixiGrid } from "@armathai/pixi-grid";
+import { PixiGrid, type ICellConfig, type IPixiChild } from "../pixi-grid";
 import { FPSCounter } from "../components/FPSCounter";
 import { lp } from "../utils/functions";
 
