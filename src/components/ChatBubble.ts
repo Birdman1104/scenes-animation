@@ -1,6 +1,6 @@
 import { Container, Graphics, NineSlicePlane, Sprite, Texture } from "pixi.js";
 import { getInitialTextConfig, getNameTextConfig, getTextElementConfig } from "../configs/TextConfigs";
-import { AVATARS_MAP, CHAT_WIDTH, EMOJIS_MAP } from "../scenes/Task2Scene";
+import { CHAT_WIDTH, EMOJIS_MAP } from "../scenes/Task2Scene";
 import { makeText } from "../utils/functions";
 
 const EMOJI_SIZE = 24;
@@ -13,6 +13,15 @@ const getColorFromName = (name: string): number => {
   }
   return Math.abs(hash) % 0xffffff;
 };
+
+const getInitials = (name: string): string =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0].toUpperCase())
+    .join("");
+
 class Avatar extends Container {
   constructor(name: string, speakerColor: number) {
     super();
@@ -23,16 +32,8 @@ class Avatar extends Container {
     avatarCircle.endFill();
     this.addChild(avatarCircle);
 
-    if (AVATARS_MAP[name]) {
-      const avatar = Sprite.from(Texture.from(AVATARS_MAP[name]));
-      avatar.anchor.set(0.5);
-      avatar.y = -5;
-      avatar.scale.set((AVATAR_RADIUS * 2) / avatar.width, (AVATAR_RADIUS * 2) / avatar.height);
-      this.addChild(avatar);
-    } else {
-      const initial = makeText(getInitialTextConfig(name[0]));
-      this.addChild(initial);
-    }
+    const initials = makeText(getInitialTextConfig(getInitials(name)));
+    this.addChild(initials);
   }
 }
 

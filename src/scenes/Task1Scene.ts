@@ -1,5 +1,6 @@
-import { animate } from "animejs";
+import { animate, JSAnimation } from "animejs";
 import { Card } from "../components/Card";
+import { SpeedSlider } from "../components/SpeedSlider";
 import { Scene } from "../core/Scene";
 
 interface CardDeck {
@@ -31,12 +32,16 @@ const CARD_OFFSET_Y = 1;
 const CARD_OFFSET_X = 1;
 const MOVE_INTERVAL = 1000;
 const ANIMATION_DURATION = 2000;
+const MIN_SPEED = 0.25;
+const MAX_SPEED = 4;
 
 const TASK_1_TITLE = "Task 1: Card Stack Animation";
 export class Task1Scene extends Scene {
   private decks: CardDeck[] = [];
   private moveTimer: number = 0;
   private isAnimating: boolean = false;
+  private speed: number = 1;
+  private moveAnimations: Set<JSAnimation> = new Set();
 
   constructor() {
     super();
@@ -46,12 +51,13 @@ export class Task1Scene extends Scene {
   init(): void {
     this.addTitle(TASK_1_TITLE);
     this.createCards();
+    this.addSpeedSlider();
   }
 
   update(delta: number): void {
     if (this.getIsPaused() || this.isAnimating) return;
 
-    this.moveTimer += delta * (1000 / 60);
+    this.moveTimer += delta * (1000 / 60) * this.speed;
 
     if (this.moveTimer >= MOVE_INTERVAL) {
       this.moveTimer = 0;
@@ -66,12 +72,16 @@ export class Task1Scene extends Scene {
       deck.isCollecting = deck.index % 2 === 1;
     });
 
+    this.moveAnimations.forEach((animation) => animation.cancel());
+    this.moveAnimations.clear();
     this.moveTimer = 0;
     this.isAnimating = false;
+    this.speed = 1;
 
-    this.removeChildren();
+    this.removeChildren().forEach((child) => !child.destroyed && child.destroy());
     this.createCards();
     this.addTitle(TASK_1_TITLE);
+    this.addSpeedSlider();
   }
 
   private initializeDecks(): void {
@@ -84,6 +94,19 @@ export class Task1Scene extends Scene {
     }));
   }
 
+  private addSpeedSlider(): void {
+    const slider = new SpeedSlider(MIN_SPEED, MAX_SPEED, this.speed);
+    slider.position.set(560, 50);
+    slider.on("change", (speed: number) => this.setSpeed(speed));
+    this.addChild(slider);
+  }
+
+  private setSpeed(speed: number): void {
+    this.speed = speed;
+    this.moveAnimations.forEach((animation) => (animation.speed = speed));
+    this.children.forEach((child) => child instanceof Card && child.setSpeed(speed));
+  }
+
   private createCards(): void {
     let cardIndex = 0;
 
@@ -94,6 +117,7 @@ export class Task1Scene extends Scene {
         const cardNumber = (cardIndex % 13) + 1;
         const cardSuit = deckIndex / 2 + 1;
         const card = new Card(cardNumber, cardSuit);
+        card.setSpeed(this.speed);
 
         card.x = deck.x + i * CARD_OFFSET_X;
         card.y = deck.y - i * CARD_OFFSET_Y;
@@ -169,13 +193,18 @@ export class Task1Scene extends Scene {
     return new Promise((resolve) => {
       this.setChildIndex(card, this.children.length - 1);
 
-      animate(card, {
+      const animation = animate(card, {
         x: toX,
         y: toY,
         duration: ANIMATION_DURATION,
         easing: "easeInOutCubic",
-        onComplete: () => resolve(),
+        playbackRate: this.speed,
+        onComplete: () => {
+          this.moveAnimations.delete(animation);
+          resolve();
+        },
       });
+      this.moveAnimations.add(animation);
     });
   }
 }

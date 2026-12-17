@@ -93,6 +93,20 @@ export const getRestartToggleLabelTextConfig = (): TextConfig => {
   };
 };
 
+export const getSpeedSliderLabelTextConfig = (): TextConfig => {
+  return {
+    text: "Speed: 1.00x",
+    style: {
+      fontFamily: "Arial",
+      fontSize: 16,
+      fill: 0xffffff,
+    },
+    anchor: { x: 0, y: 1 },
+    x: 0,
+    y: -14,
+  };
+};
+
 export const getFPSCounterTextConfig = (): TextConfig => {
   return {
     text: "FPS: 60",

@@ -1,4 +1,5 @@
 import { Container, FederatedPointerEvent, Graphics, NineSlicePlane, Texture } from "pixi.js";
+import dialogueData from "../assets/data/dialogue.json";
 import { ChatBubble } from "../components/ChatBubble";
 import { getGroupChatNameTextConfig } from "../configs/TextConfigs";
 import { Scene } from "../core/Scene";
@@ -6,14 +7,12 @@ import { fadeIn } from "../utils/animations";
 import { makeText } from "../utils/functions";
 
 const MESSAGE_SPACING = 75;
-const ANIMATION_DELAY = 300;
+const ANIMATION_DELAY = 500;
 export const CHAT_WIDTH = 700;
 const CHAT_HEIGHT = 480;
 const CHAT_CONTENT_Y = 135;
 const SCROLL_SPEED = 10;
-const FETCH_URL = "https://private-624120-softgamesassignment.apiary-mock.com/v2/magicwords";
 
-export const AVATARS_MAP: Record<string, string> = {};
 export const EMOJIS_MAP: Record<string, string> = {};
 
 const TASK_2_TITLE = "Task 2: Group Chat";
@@ -213,19 +212,8 @@ export class Task2Scene extends Scene {
     this.updateScrollThumb();
   }
 
-  private async loadDialogueData(): Promise<void> {
-    const response = await fetch(FETCH_URL);
-    const data: DialogueData = await response.json();
-
-    const { dialogue, emojies, avatars } = data;
-
-    for (const avatar of avatars) {
-      AVATARS_MAP[avatar.name] = avatar.url;
-      // I admit it, this is not the best way to load the textures
-      // I had bugs loading them in the App.ts
-      // So this is a workaround to load them here
-      Texture.from(avatar.url);
-    }
+  private loadDialogueData(): void {
+    const { dialogue, emojies }: DialogueData = dialogueData;
 
     for (const emoji of emojies) {
       EMOJIS_MAP[emoji.name] = emoji.url;

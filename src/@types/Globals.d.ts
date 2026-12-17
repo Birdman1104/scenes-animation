@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 declare module "stats.js";
 interface Window {
   game: Application;
@@ -43,14 +45,7 @@ type EmojiEntry = {
   url: string;
 };
 
-type AvatarEntry = {
-  name: string;
-  url: string;
-  position: "left" | "right";
-};
-
 type DialogueData = {
   dialogue: DialogueMessage[];
   emojies: EmojiEntry[];
-  avatars: AvatarEntry[];
 };

@@ -2,6 +2,8 @@ import { Application, Assets, Spritesheet } from "pixi.js";
 import { ATLASES } from "./assets/assetsNames/atlases";
 import { IMAGES } from "./assets/assetsNames/images";
 import { SPRITESHEET } from "./assets/assetsNames/spritesheets";
+import mcJson from "./assets/spritesheet/mc.json";
+import mcPng from "./assets/spritesheet/mc.png?inline";
 import { AppConfig } from "./configs/AppConfig";
 import { ScreenSizeConfig } from "./configs/ScreenSizeConfig";
 import { Controller } from "./core/Controller";
@@ -52,7 +54,9 @@ export class App extends Application {
       await Assets.load({ alias: name, src: path });
     }
 
-    await Assets.load("https://pixijs.com/assets/spritesheet/mc.json");
+    const mcTexture = await Assets.load({ alias: "mc.png", src: mcPng });
+    const mcSheet = new Spritesheet(mcTexture, mcJson);
+    await mcSheet.parse();
 
     for (const atlas of ATLASES) {
       const { name, img, json } = atlas;
